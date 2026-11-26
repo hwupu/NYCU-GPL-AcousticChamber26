@@ -63,3 +63,5 @@ Desktop.ini
 $RECYCLE.BIN/
 # Participant data pulled from headset (keep out of repo)
 /ParticipantData/
+# Analysis helpers stay local, not disclosed (PO 2026-11-26)
+/Tools/Analysis/
