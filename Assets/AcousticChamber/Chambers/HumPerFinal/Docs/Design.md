@@ -1,50 +1,69 @@
 # HumPerFinal (C05) — Design
 
-**Status:** approved by the PO 2026-11-17 (PB-28); built in PB-28 (headset test passed 2026-11-18). Base: HumPerHW2 (the former C05, removed in PB-29; its Design.md is in git history, commit 1d3b29f); PO answers of Relabelled C06 → C05 when HumPerHW2 was removed (PB-29, PO 2026-11-17).
-2026-11-17. Items marked *(default)* were proposed by the agent and approved with the rest. Differences from HW2 are marked
-**(new)**.
+**Status:** approved by the PO 2026-11-17 (PB-28), changes of 2026-11-18 approved and built (headset test passed 2026-11-18).
+**2026-12-02:** rewritten to stand on its own (no more "as HW2"); the design itself is unchanged. Base: HumPerHW2 (the former
+C05, removed in PB-29; its Design.md is in git history, `git show f055614^:Assets/AcousticChamber/Chambers/HumPerHW2/Docs/Design.md`).
+Items marked *(default)* were proposed by the agent and approved by the PO. Change history: last section.
+Docs: [Brief](Brief.md) (research questions), [DataFormat](DataFormat.md), [AnalysisPlan](AnalysisPlan.md), [HeadsetTest](HeadsetTest.md), [SceneSetup](SceneSetup.md).
 
-**Change 2026-11-18 (PB-28, PO):** fewer trials per block. Each radio position is tested from **one** start side (a
-*position pair*), chosen so that each hemisphere still has one start from each side; the participant's **pairing set**
-(`study_id % 4`) is the same in every block and both repeats. 16 → **8 trials per block, 160 → 80 trials** (5 hearing ×
-2 anchors × 4 position pairs × 2 repeats). Approved by the PO 2026-11-18 and built (headset test passed 2026-11-18).
+## 1. Experiment design
+**Task (method of adjustment).** A seated participant sees a radio in front and hears a looped white-noise burst that starts
+60° to the left or right. With the triggers they move the sound around them on a circle, freely through 360°, until it seems
+to come from the radio, then confirm. No feedback.
 
-**Change 2026-11-18 (PO): dining room and real models.** The white HW2 room is replaced by a furnished dining room (the PO's
-`C05.blend`, from the Sketchfab "Dining room | Kichen baked"), and the boxes by real models: rubber duck, a standing trumpet
-player, radio. The sounds keep the positions of the table below (eye height, 3 m); the duck and the player models stand on
-their surfaces under their sounds (table top, floor). PO: "With a generic HRTF, people can't differentiate the 0.4 m
-incongruence", so the visual and the sound may be apart vertically. Approved by the PO 2026-11-18.
+**Design:** fully within subject, 5 × 2 × 4 × 2.
 
-## Posture and setting
-Seated, posture `Seated`, the participant does not move. **Dining room (2026-11-18):** 8.75 m wide × 15 m deep × 3.5 m high
-(the PO kept 8.75 m; the acoustic shoebox stays 8.72 m), the participant seated at the room centre at the near end of an oval
-dining table (2.6 × 1.6 m, top 0.78 m, from 0.59 to 3.19 m ahead), facing the kitchen wall (+z); window on the left, plain wall
-on the right; the chair straight ahead at the far end of the table and the vase and flower on the table removed (they would
-stand between the participant and the radio positions). The room is URP Unlit with the light baked into its textures (no
-lightmaps); one real-time light from the window side and flat ambient light the props (URP Lit, no shadows; soft contact
-shadows under the duck, the player and the music stand). Meta XR Audio shoebox 8.72 × 15 × 3.5 m (the calibrated room), one
-uniform reflection coefficient on all six surfaces, Meta XR Audio Reflection on the mixer, every spatial source routed to it.
+| Factor | Levels | How it varies |
+|---|---|---|
+| `hearing` | `normal`, `left40`, `right40`, `left80`, `right80` (simulated one-sided loss, section 4) | between blocks |
+| `anchors` | `none`, `on` (rubber duck at 0° and trumpet player at +90°, visible and sounding in turn) | between blocks |
+| position pair | radio at −22.5, −7.5, +7.5, +22.5°, each with one start side (−60° = L or +60° = R; section 5) | within a block |
+| repeat | 1, 2 | within a block |
 
-**Acoustics (new):** one condition, `rt60_target_s` = **0.7 s** (coefficient from the RT60 calibration table, ADR-0010), no
-background noise (silent room).
+- **Cells:** 10 = `hearing` × `anchors`, one block each, 8 trials per block → **80 trials** per participant.
+- **Order:** balanced Latin square (Williams, n = 10), row `study_id % 10`; **pairing set** `study_id % 4` (section 5).
+- **Participants:** 10 planned; Study IDs 12-21 use every Williams row once (more participants repeat rows).
+- **Fixed:** room acoustics (RT60 0.7 s, silent), distance 3 m, eye height, stimulus level.
+- **Recorded per trial** (raw only, DataFormat): final azimuth (wrapped and unwrapped), signed error, duration, reversals,
+  restarts, gate time. **Measures** (AnalysisPlan section 3): per participant × cell × hemisphere, R and L = signed error of
+  the position starting at +60° / −60°; bias B = (R + L) / 2, threshold T = (R − L) / 2, SD, mean absolute error, front-back rate.
+- **Confound (by design):** within a participant the radio position (inner / outer) and the start side are confounded inside a
+  hemisphere; only the balance of pairing sets across participants separates them.
 
-## Stimuli
-| | Target (audio) | Radio (visual) | Anchors **(new)** |
+## 2. Setting
+Seated (posture `Seated`); the participant does not move. **Dining room** (the PO's `C05.blend`, from the Sketchfab "Dining room |
+Kichen baked"): 8.75 m wide × 15 m deep × 3.5 m high; the participant sits at the room centre at the near end of an oval dining
+table (2.6 × 1.6 m, top 0.78 m, from 0.59 to 3.19 m ahead), facing the kitchen wall (+z); window on the left, plain wall on the
+right. The chair at the far end of the table and the vase and flower on the table are removed (they would stand between the
+participant and the radio positions). The room is URP Unlit with the light baked into its textures (no lightmaps); one real-time
+light from the window side and flat ambient light the props (URP Lit, no shadows; soft contact shadows under the duck, the
+player and the music stand).
+
+**Acoustics:** Meta XR Audio shoebox 8.72 × 15 × 3.5 m (the calibrated room size; the visual room keeps 8.75 m), one uniform
+reflection coefficient on all six surfaces from the RT60 calibration table (ADR-0010) for `rt60_target_s` = **0.7 s**; the
+"Meta XR Audio Reflection" effect on the mixer, every spatial source routed to it. No background noise (silent room).
+
+**Coordinates:** origin = head position when the trial's stimuli are placed (after the head gate); forward = the Meta-button
+recenter of the onboarding. Azimuth 0 = forward, negative = left. A recenter during a trial rebuilds the target's and the
+radio's circle around the new head pose; the anchors stay fixed in the room.
+
+**Levels:** all gains at unity, Meta gain boost 0 dB, flat rolloff (distance does not change the level); loudness set by the
+headset volume, target step **13** (`volume.target_step`; the menu shows "Audio level: N (target 13)"; the step is logged).
+
+## 3. Stimuli
+| | Target (audio) | Radio (visual) | Anchors (audio + visual) |
 |---|---|---|---|
-| Object | Gaussian white noise, GPL.Stimuli (ADR-0008): 2 s, 20 ms cos² ramps, −26 dBFS RMS, seed 1; **looped 2 s on, 0.7 s off (new)** until A; **the first pulse of each trial (and of each try after a restart) fades in over 0.5 s, cos² (`stim.first_fade_s`; PO 2026-11-18, the first pulse after a hearing-loss block felt too loud)**, later pulses unchanged | Radio model (Sketchfab "Radio", 0.26 × 0.23 × 0.08 m), URP Lit, facing the participant, floating (no surface at 3 m and eye height; PO 2026-11-18) | Rubber duck at **0°** (Sketchfab "Rubber Duck", 0.12 m long, facing the participant) and a trumpet player at **+90°** (Sketchfab "Character Walk" posed playing the Sketchfab "Trumpet", bell toward the participant), URP Lit; the box placeholders remain only when the models are missing |
-| Model position **(2026-11-18)** | — | centred on the sound | x / z under the sound; the duck's bottom on the table top (0.78 m), the player standing on the floor with the bell about 1.61 m high (`AnchorLoop.duckModelY`, `trumpetModelY`, set by Step 4 from the model export) |
-| Sound | invisible | none | One at a time, looped: **duck sound, 1.5 s silence, trumpet sound, 2.5 s silence**, repeat. Each recording leveled to −26 dBFS RMS at load like the target (`StimulusClips.Leveled`). Both from the GPL.Stimuli library (PO 2026-11-17): duck = Freesound 348791 "Toy Ducks Quacking" (`Freesound/348791__nebyoolae__toy-ducks-quacking.mp3`, CC0, about 4.9 s), trumpet = OpenAIR `Natural_Baroque_Trumpet/tr-1780d-fanfare.wav` (**14.72 s**); one loop is about 24 s |
-| Height | eye height | centre at eye height | centre at eye height |
-| Distance | **3 m** (practice **1.5 m**), radius locked (PO 2026-11-17; HW2: 2 m / 1.2 m) | 3 m (practice 1.5 m) | 3 m |
-| Azimuth | starts at **−60° or +60°**, fixed per radio position by the pairing set (practice +30°) | **−22.5, −7.5, +7.5, +22.5°** (practice 0°) | 0° and +90° |
-| When | from stimulus onset to A | with the target | the whole anchor block, visible and sounding: placed around the head position when an anchor block starts (after the inter-trial interval, before the first head gate), fixed in the room (not moved by a recenter), until the next no-anchor block starts *(default)*; two anchor blocks in a row keep the same loop and positions; models hidden and the loop paused while the Stop dialog is open; hidden and silent in no-anchor blocks and the practice |
+| Object | Gaussian white noise generated by GPL.Stimuli (ADR-0008): 2 s, 20 ms cos² ramps, −26 dBFS RMS, seed 1 (frozen); **looped 2 s on, 0.7 s off** until the answer. The **first pulse** of each trial (and of each try after a restart) **fades in over 0.5 s** (cos², `stim.first_fade_s`); later pulses unchanged | Radio model (Sketchfab "Radio", 0.26 × 0.23 × 0.08 m), URP Lit, facing the participant, floating (no surface at 3 m and eye height) | Rubber duck (Sketchfab "Rubber Duck", 0.12 m long) and a standing trumpet player (Sketchfab "Character Walk" posed with the Sketchfab "Trumpet", bell toward the participant), URP Lit, facing the participant; box placeholders only when the models are missing |
+| Sound | the noise | none | One at a time, looped: **duck sound, 1.5 s silence, trumpet sound, 2.5 s silence**, repeat (about 24 s per loop). Duck = Freesound 348791 "Toy Ducks Quacking" (CC0, about 4.9 s); trumpet = OpenAIR `Natural_Baroque_Trumpet/tr-1780d-fanfare.wav` (14.72 s); both from the GPL.Stimuli library, each leveled to −26 dBFS RMS at load like the target |
+| Height | eye height | centred at eye height (on the sound) | sounds at eye height; models on their surfaces under the sounds: duck's bottom on the table top (0.78 m), player on the floor, bell about 1.61 m high (`AnchorLoop.duckModelY`, `trumpetModelY`). The up-to-0.4 m vertical gap is accepted (PO: with a generic HRTF it cannot be heard) |
+| Distance | **3 m** (practice 1.5 m); radius locked while it moves | 3 m (practice 1.5 m) | 3 m |
+| Azimuth | starts at **−60° or +60°**, set per radio position by the pairing set (practice +30°) | **−22.5, −7.5, +7.5, +22.5°** (practice 0°) | duck **0°**, trumpet **+90°** |
+| When | from stimulus onset to the answer | with the target | whole anchor block: placed around the head when an anchor block starts, then fixed in the room (a recenter does not move them) until a no-anchor block starts *(default)*; two anchor blocks in a row keep the same loop and positions; hidden and paused while the Stop dialog is open; hidden and silent in no-anchor blocks and the practice |
 
-Origin = head position at the trial start; forward = the Meta-button recenter of the onboarding. Azimuth 0 = forward, negative =
-left. Levels: all gains at unity, Meta gain boost 0 dB, flat rolloff; loudness by the headset volume (`volume.target_step` 13, PO 2026-11-18; was 12).
-
-## Hearing loss (new)
-`GPL.HearingLoss` `OutputHearingLoss` on the AudioListener: the final left / right output after the spatializer, one ear filtered,
-the other bit-exact (curves and sources: `docs/references/HearingLossLevels.md`). It applies to the target and the anchors.
+## 4. Hearing loss
+`GPL.HearingLoss` `OutputHearingLoss` on the AudioListener filters the final left / right output after the spatializer: one ear
+filtered, the other bit-exact (curves and sources: `docs/references/HearingLossLevels.md`). It applies to the target and the
+anchors.
 
 | `hearing` | Left ear | Right ear | Curve (band gains 125 Hz-8 kHz, dB) |
 |---|---|---|---|
@@ -54,20 +73,20 @@ the other bit-exact (curves and sources: `docs/references/HearingLossLevels.md`)
 | `left80` | −80 | 0 | Severe × 2 (ours): 0, 0, −20, −40, −50, −60, −60, −80, −60, −40 |
 | `right80` | 0 | −80 | the same, right ear |
 
-The label is the 4 kHz band gain, not dB HL at the eardrum. The filter switches instantly in the inter-trial interval before a
-block's first trial. Participants are not told that the hearing condition changed.
+The label is the 4 kHz band gain, not dB HL at the eardrum. The filter switches instantly between trials, before a block's first
+trial (section 8). Participants are not told that the hearing condition changes.
 
-## Conditions and order (new)
-10 cells = 5 `hearing` × 2 `anchors` (`none`, `on`); `condition` = `<hearing>_<anchors>`, e.g. `left80_on`. One block per cell.
+## 5. Conditions, order and trial lists
+**Cells:** `condition` = `<hearing>_<anchors>`, cell index = 2 × hearing index + (anchors on ? 1 : 0).
 
 | Cell | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `condition` | `normal_none` | `normal_on` | `left40_none` | `left40_on` | `right40_none` | `right40_on` | `left80_none` | `left80_on` | `right80_none` | `right80_on` |
 
-**Order:** a balanced Latin square (Williams design, n = 10), row = **`study_id % 10`**. Row 0 = 0, 1, 9, 2, 8, 3, 7, 4, 6, 5;
+**Block order:** balanced Latin square (Williams design, n = 10), row = **`study_id % 10`**. Row 0 = 0, 1, 9, 2, 8, 3, 7, 4, 6, 5;
 row r = row 0 + r (mod 10). Each cell appears once in each block position, and each cell directly follows every other cell
-exactly once over the 10 rows. With Study IDs 12-21 every row is used once; more participants repeat rows (22 → row 2, 23 →
-row 3), which the analysis reports.
+exactly once over the 10 rows. With Study IDs 12-21 every row is used once; more participants repeat rows (22 → row 2), which
+the analysis reports.
 
 | Row | Block 1-10 (cells) |
 |---|---|
@@ -84,14 +103,10 @@ row 3), which the analysis reports.
 
 `condition_order = fixed` (cells 0-9 in order) is for Debug runs only.
 
-**Trials per block:** 8 = 4 position pairs × 2 repeats, shuffled without constraints *(default)* with seed
-`session seed + cell index`, so the trial list of a cell does not depend on its block position. *(2026-11-18; was 16 = 4
-radio positions × 2 start sides × 2 repeats.)*
-
-**Position pairs (2026-11-18).** A position pair is one radio position with one start side (L = start −60°, the sound comes
-in from the left; R = start +60°). In each hemisphere one position starts from L and the other from R, so the hemisphere
-average still has an ascending and a descending series. Left hemisphere: way a ∈ {0, 1}; right hemisphere: way b ∈ {0, 1};
-**pairing set** s = 2a + b = **`study_id % 4`**, fixed for the session (every block, both repeats).
+**Position pairs.** A position pair is one radio position with one start side (L = start −60°, the sound comes in from the left;
+R = start +60°). In each hemisphere one position starts from L and the other from R, so each hemisphere has an ascending and a
+descending series. Left hemisphere: way a ∈ {0, 1}; right hemisphere: way b ∈ {0, 1}; **pairing set** s = 2a + b =
+**`study_id % 4`**, fixed for the session (every block, both repeats).
 
 | Set s | −22.5° | −7.5° | +7.5° | +22.5° | Note |
 |---|---|---|---|---|---|
@@ -100,79 +115,131 @@ average still has an ascending and a descending series. Left hemisphere: way a �
 | 2 (a 1, b 0) | R | L | L | R | |
 | 3 (a 1, b 1) | R | L | R | L | outer start on the opposite side, inner on their own side (mirror-symmetric) |
 
-Within a participant the radio position (inner / outer) and the start side are confounded inside a hemisphere; only the
-balance of sets across participants separates them. With 10 participants (Study IDs 12-21) the sets are used 3, 3, 2, 2
-times (s 0, 1, 2, 3: IDs 12/16/20, 13/17/21, 14/18, 15/19), which the analysis reports; 20 participants would balance both
-the Williams rows and the sets. Debug runs use the set of the Study ID entered (0 without one), as `order_row`.
+With Study IDs 12-21 the sets are used 3, 3, 2, 2 times (s 0-3: IDs 12/16/20, 13/17/21, 14/18, 15/19), which the analysis
+reports; 20 participants would balance both the Williams rows and the sets. Debug runs use the set and row of the Study ID
+entered (0 without one).
 
-## Flow
-Chamber menu → (Start) → stages as HW2 (onboarding stages switchable by `onboarding.<stage>`):
+**Trials per block:** 8 = 4 position pairs × 2 repeats, shuffled without constraints *(default)* with seed
+`session seed + cell index`, so a cell's trial list does not depend on its block position. `repeat` counts the copies of a
+position pair in the order they come.
+
+## 6. Session procedure (experimenter)
+1. **Before:** check the headset volume step (13) and the headphone sides (left on left; AnalysisPlan 2a: swapped sides mirror
+   the sound and move the simulated loss to the other ear). Note the Study ID; open the observation sheet.
+2. **Start:** Main Hall → C05 → enter the Study ID on the number pad (`S0012`) → Start. A Study ID with an unfinished
+   session offers Resume.
+3. **In the headset:** the stages of section 7 (about 21 min, calculated). The experimenter watches, does not talk during
+   trials, and notes breaks, dizziness or nausea and anything odd with the time.
+4. **After:** take the headset back; the participant fills in the survey (Google Form: age, sex, handedness, vision, hearing
+   difficulty or tinnitus, VR and gaming hours, motion sickness, music training); the experimenter completes the observation
+   sheet (completed / terminated, location, date, start / end time, IPD, breaks, dizziness, notes, `headphones` = `correct` /
+   `swapped`). Copy the session files off the headset (DataFormat "Files"). Field lists: AnalysisPlan 2a.
+
+## 7. Flow in the headset
+Chamber menu → Start → stages (onboarding stages switchable by `onboarding.<stage>`, default on):
 
 | # | Stage | What happens | Resume policy |
 |---|---|---|---|
-| — | menu | Study ID, Start, Config; "Audio level: N (target 12)" | — |
-| 1 | `handover` | stock; again after every resume | StageStart |
+| — | menu | Study ID, Start, Config; "Audio level: N (target 13)"; the panel stands upright on the table 2 m ahead | — |
+| 1 | `handover` | "1. Set the IPD. 2. Hand the headset to the participant." / 「1. 調整瞳距（IPD）。2. 將頭戴裝置交給受試者。」; again after every resume | StageStart |
 | 2 | `language` | English / 中文; skipped on a resume | StageStart |
-| 3 | `recenter` | stock Meta-button recenter on the PO's slide 1 "Before we start" / "開始之前" (`Slides/*-1-reposition.jpg`; the buttons leading back to it read "Back" / "上一頁"); again after every resume | StageStart |
-| 4 | `instructions` | the PO's illustrations (2026-11-17), titles English / 中文: "Procedure" / "實驗說明", "Controllers" / "操作說明", "Trials" / "練習回合", "Ready?" / "準備就緒？" (announces the dot); the Back / Next buttons carry the neighbouring titles, the last Next reads "Start Practice" / "開始練習" (PO 2026-11-18); they show the Y pause | StageStart |
-| 5 | `ready` | stock dot + head gate (GPL.Protocol with GPL.Homing; the dot 1° above eye level, `gate.dot_elevation_deg`), `volume_check`; again after every resume | StageStart |
-| 6 | `practice` | as HW2 with the radio: 0°, 1.5 m, start +30°, **normal hearing, no anchors**, no helper text; after each trial "Practice again" / "I'm ready"; at least one trial | StageStart |
-| 7 | `experiment` | **10 blocks × 8 trials = 80 (2026-11-18; was 160), back to back: no block break screens, no prompted breaks (new)**; the cell changes silently in the inter-trial interval (the anchors appear or disappear) | `next_trial` |
-| 8 | `thanks` | "Thank you. Please return the headset." | — |
+| 3 | `recenter` | Meta-button recenter on the PO's slide 1 "Before we start" / "開始之前" (`Slides/*-1-reposition.jpg`); again after every resume | StageStart |
+| 4 | `instructions` | the PO's slides 2-5 (2000 × 936, English / 中文): "Procedure" / "實驗說明", "Controllers" / "操作說明" (triggers, A / X, the Y pause), "Trials" / "練習回合", "Ready?" / "準備就緒？" (announces the dot). Back / Next carry the neighbouring titles (the first Back "Back" / "上一頁"), the last Next "Start Practice" / "開始練習" | StageStart |
+| 5 | `ready` | fixation dot + head gate (section 8 step 2), `volume_check` row; again after every resume | StageStart |
+| 6 | `practice` | practice trials (section 8): radio 0°, 1.5 m, sound start +30°, normal hearing, no anchors, no helper text; after each trial "Practice again, or start the experiment?" / 「要再練習一次，還是開始正式實驗？」 with "Practice again" / "再練習一次" and "I'm ready" / "我準備好了". At least one trial; an interrupted practice starts again | StageStart |
+| 7 | `experiment` | **10 blocks × 8 trials = 80, back to back**: no block break screens, no prompted breaks, no progress display; the cell changes silently between trials (the anchors appear or disappear, the hearing filter switches) | `next_trial` |
+| 8 | `thanks` | "Thank you. Please return the headset." Hearing back to normal, anchors off | — |
 
-No GUI during real trials (only the fixation dot before each trial), no feedback, no progress display.
-Estimated duration (calculated, not measured): about 10.5 s per trial → about 14 min of trials, about 21 min per session with
-onboarding and practice (2026-11-18; was 28 / 35 min). A block lasts about 85 s, about 3.5 anchor loops (about 24 s each).
+No GUI during real trials (only the fixation dot before each trial), no feedback. Estimated duration (calculated, not
+measured): about 10.5 s per trial → about 14 min of trials, about 21 min per session with onboarding and practice; a block lasts
+about 85 s (about 3.5 anchor loops).
 
-## Trial
-1. **Inter-trial interval** `iti_s` = 0.6 s, empty view (not before the first trial of the session or after a resume).
-2. **Head gate:** fixation dot ahead, 1° above eye level (GPL.Homing default since 2026-11-18: the head drops while resting, the dot sits higher); HW2
-   values otherwise (yaw ±5°, pitch ±10° around the dot, held 1 s, hint after 4 s: only the dot, the black text "Look at the dot" appears only when the gate is not passed by then, PO 2026-11-17). `homing` row.
-3. **Stimuli on:** radio at `visual_az_deg`, target at `audio_start_az_deg`, both on the 3 m circle around the trial origin; the
-   pulse loop starts.
-4. **Adjustment:** left trigger held = the sound moves left, right trigger = right, 10°/s; both or none = still. **No limit
-   (new): the sound can go round the full circle any number of times.**
-5. **Confirm:** A (right controller) or X (left; left-handed participants, PO 2026-11-17), ignored during the first 0.3 s. `duration_s` = stimulus onset to A. No timeout.
-6. Target and radio off; `trial` row. The anchors keep looping until the block ends.
+## 8. Trial
+1. **Inter-trial interval** `iti_s` = 0.6 s, empty view, before every trial except the first of a block, the first after a
+   resume and the first practice trial.
+2. **Cell:** if the trial belongs to another cell than the one on (a block's first trial, the practice, a resume), the cell is
+   applied: hearing filter, anchors placed around the head or removed; `condition` row (and `anchors` row). The room's RT60 is
+   set once per run. With `rt60.measure_at_block_start` (off by default) a one-impulse RT60 measurement follows here, anchors
+   paused (`rt60_measured` row).
+3. **Head gate** (GPL.Protocol with GPL.Homing): fixation dot ahead, 1° above eye level (`gate.dot_elevation_deg`); the head
+   must point at it within yaw ±5°, pitch ±10° and hold 1 s. Only the dot is shown; the black hint "Look at the dot" appears
+   if the gate is not passed after 4 s. `homing` row.
+4. **Stimuli on:** radio at `visual_az_deg`, target at `audio_start_az_deg`, both on the 3 m circle (practice 1.5 m) around the
+   head; the pulse loop starts (first pulse faded in).
+5. **Adjustment:** left trigger held = the sound moves left, right trigger = right, 10°/s; both or none = still. No limit: the
+   sound can go round the full circle any number of times (the log keeps the wrapped and the unwrapped azimuth).
+6. **Confirm:** A (right controller) or X (left, for left-handed participants), ignored during the first 0.3 s after onset.
+   `duration_s` = stimulus onset to the confirm, Stop-dialog time excluded. No timeout.
+7. Target and radio off; `trial` row. The anchors keep looping until the block ends.
 
-## Pause and restart (Stop dialog, Y) (new)
-The participant may pause at any time with **Y**: the stock Stop dialog (Keep going / Drop out, unchanged; the onboarding
-illustration presents it as the pause). While it is open everything is frozen: target, anchors, adjustment, durations.
-- **Keep going:** if the dialog was opened while the target was on (the adjustment), the trial is **restarted**: a
-  `trial_restart` row (`reason=stop_dialog`) records the interrupted try (position, time), then the same trial runs again from
-  the head gate with the same radio and start position (no inter-trial interval). The anchors resume. Opened during the
-  inter-trial interval or the head gate, the trial simply continues (nothing was answered yet).
-- **Drop out:** `participant_dropout`, not resumable (as HW2).
-- **App closed or crashed:** resume as HW2: handover, recenter and the ready dot, then the **same unfinished trial** from the
-  start (`next_trial`); the block's cell is re-applied (hearing filter, anchors placed anew around the new origin). If the
-  target had already started, the resume writes a `trial_restart` row (`reason=app_closed`, no answer columns); the session
-  file keeps the trial in progress (`custom.open_trial`) for this.
+## 9. Pause, restart and resume
+The participant may pause at any time with **Y** (left controller): the Stop dialog (Keep going / Drop out; the onboarding
+presents it as the pause). While it is open everything is frozen: target, anchors, adjustment, durations; the radio, the dot and
+the anchor models are hidden.
+- **Keep going during the adjustment** (target on): the trial is **restarted**: a `trial_restart` row (`reason=stop_dialog`)
+  records the interrupted try (position, time), then the same trial runs again from the head gate with the same radio and start
+  position (no inter-trial interval). The anchors resume. The completed `trial` row counts `restarts`.
+- **Keep going during the inter-trial interval or the head gate:** the trial simply continues (nothing was answered yet).
+  `stop_dialog` = 1 on a trial row means the dialog was opened during that completed try.
+- **Drop out:** `participant_dropout` row; the session ends and cannot be resumed.
+- **App closed or crashed:** on the next Start with the same Study ID, Resume runs handover, recenter and the ready dot, then the
+  **same unfinished trial** from the start (`next_trial`); the block's cell is re-applied (hearing filter, anchors placed anew
+  around the new origin). If the target had already started, a `trial_restart` row (`reason=app_closed`, no answer columns) is
+  written; the session file keeps the trial in progress (`custom.open_trial`) for this. The order row, the cell order and the
+  pairing set are read from the session file, never recomputed.
 
-## Parameters (`Config/default.params`, preset "Default")
+Rows are never deleted; restarts, pauses and dropouts are logged events.
+
+## 10. Parameters (`Config/default.params`, preset "Default")
 | Key | Default | Range | Group |
 |---|---|---|---|
 | `condition_order` | `williams` | `williams`, `fixed` | Procedure |
 | `iti_s` | 0.6 | 0-5, step 0.1 | Procedure |
+| `repeats` | 2 | 1-4 (per position pair and block) | Procedure |
 | `radius_m`, `practice.radius_m` | 3.0, 1.5 | 0.5-5, step 0.1 | Stimuli |
-| `audio_start_deg`, `practice.audio_start_deg`, `practice.visual_deg` | 60, 30, 0 | −90..90 | Stimuli |
-| `visual_pool_deg` | `7.5,22.5` (mirrored left; exactly two values, the inner and outer position, for the pairing sets) | list | Stimuli |
-| `repeats` | 2 | 1-4 | Procedure (per position pair and block) |
-| `stim.on_s`, `stim.off_s` | 2, 0.7 | 0.1-5 | Stimuli |
+| `audio_start_deg`, `practice.audio_start_deg`, `practice.visual_deg` | 60, 30, 0 | 0..90 (start: ±value), −90..90 | Stimuli |
+| `visual_pool_deg` | `7.5,22.5` (right side, mirrored left; exactly two values, inner and outer, for the pairing sets) | list | Stimuli |
+| `stim.on_s`, `stim.off_s` | 2, 0.7 | 0.1-5, 0-5 | Stimuli |
 | `stim.first_fade_s` | 0.5 | 0-2, step 0.1 (at most `stim.on_s`) | Stimuli |
-| `anchor.duck_deg`, `anchor.trumpet_deg`, `anchor.radius_m` | 0, 90, 3 | | Anchors |
+| `anchor.duck_deg`, `anchor.trumpet_deg`, `anchor.radius_m` | 0, 90, 3 | −180..180, 0.5-5 | Anchors |
 | `anchor.gap_after_duck_s`, `anchor.gap_after_trumpet_s` | 1.5, 2.5 | 0-10, step 0.1 | Anchors |
-| `adjust.rate_deg_s`, `confirm_ignore_s` | 10, 0.3 | | Response |
+| `adjust.rate_deg_s`, `confirm_ignore_s` | 10, 0.3 | 1-60, 0-2 | Response |
 | `rt60_s` | 0.7 | 0.3-6 (table range) | Acoustics |
 | `rt60.measure_at_block_start` | false | switch | Acoustics |
-| `resume_from` | `next_trial` | as Template | Resume |
-| `gate.*` | HW2 values; `gate.dot_elevation_deg` +1 | GPL.Homing | Head gate |
+| `resume_from` | `next_trial` | GPL.Protocol resume names | Resume |
+| `gate.yaw_tol_deg`, `gate.pitch_tol_deg`, `gate.hold_s`, `gate.hint_after_s`, `gate.dot_elevation_deg` | 5, 10, 1, 4, 1 | GPL.Homing | Head gate |
 | `volume.target_step` | 13 | 0-15 | Audio |
-| `onboarding.*` | true | switch | Onboarding |
+| `onboarding.handover`, `.language`, `.recenter`, `.instructions`, `.ready` | true | switch | Onboarding |
 
-Not preset keys: the 10 cells, the hearing curves, the Williams square and the pairing sets (Design, `Core`); the room size (scene).
+Not preset keys: the 10 cells, the hearing curves, the Williams square and the pairing sets (Design, `Core`); the stimulus recipe;
+the room size (scene).
 
-## Config page (Debug mode)
-As HW2 (Run / Playground / Presets / Log files / Practice trial, Sound sphere), with **Acoustics** (Room 0.7 s / Meta preset, one choice) and **RT60** (Measure RT60, its own group: an action, not a room choice), plus
-**Hearing** (5 choices: Normal, L −40, R −40, L −80, R −80) and **Anchors** (On / Off: shows the models and plays the loop).
-These new sections are designed in the Storybook first (`Screens/C05 HumPerFinal Config`), then built. Leaving Config returns
-to normal hearing, no anchors.
+## 11. Config page (Debug mode)
+Standard sections (Run experiment trials / Playground / Presets / Log files / Practice trial) plus, on the Playground values
+(Storybook `Screens/C05 HumPerFinal Config`; nothing here writes a log row; selected fill = the state in use):
+- **Acoustics:** Room 0.7 s / Meta preset (one choice).
+- **RT60:** Measure RT60 (an action, its own group): the room at its RT60 with the GPL.Acoustics ISO 3382-2 protocol in the RT60
+  run dialog; anchors paused while it runs; T_mid in the status line, the report in `persistentDataPath/Calibration`. Without an
+  RT60 table for this room and headset the status warns that values are estimates.
+- **Hearing:** Normal, L −40, R −40, L −80, R −80.
+- **Anchors:** Off / On (shows the models and plays the loop).
+- **Playback:** Play stimulus (pulse loop ahead at 3 m with the radio, current hearing and anchors).
+- **Sound sphere:** After confirm (default) / Always visible; Debug runs only, not logged. After each Debug trial an orange sphere
+  marks the answer and the cue reads "Sound ±x° from the radio (A or X: continue)". Real sessions never show it.
+
+Leaving Config (‹ to the chamber menu) stops all sound, hides the anchors and returns to normal hearing and the 0.7 s room.
+
+## 12. Change history
+- **2026-11-17 (PB-28, PO):** design approved. Differences from HW2: one room (0.7 s, silent) instead of three acoustic
+  conditions; hearing loss × anchors (10 cells, Williams order) instead of a 3-row Latin square; radius 3 m / practice 1.5 m
+  (HW2 2 m / 1.2 m); pulse off 0.7 s (HW2 1 s); radio positions ±7.5, ±22.5° (HW2 also ±37.5°); free 360° adjustment (HW2
+  clamped at ±90°); X also confirms; no block breaks; Y pause restarts the trial; resume repeats the unfinished trial; the PO's
+  onboarding slides; dot 1° above eye level.
+- **2026-11-18 (PO):** position pairs: each radio position tested from one start side (pairing set `study_id % 4`), 16 → 8
+  trials per block, 160 → 80 in total (session about 35 → 21 min).
+- **2026-11-18 (PO):** the white HW2 room replaced by the furnished dining room; boxes replaced by the duck, trumpet-player and
+  radio models (sounds unchanged at eye height).
+- **2026-11-18 (PO, participant feedback):** headset volume target step 13 (was 12); first pulse of each trial fades in over
+  0.5 s (the first pulse after a hearing-loss block felt too loud).
+- **2026-12-02:** document rewritten to stand on its own and to include the session procedure; section 8 step 1 corrected to the
+  built behaviour (no inter-trial interval before a block's first trial).
